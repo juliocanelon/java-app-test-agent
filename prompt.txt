@@ -1,0 +1,80 @@
+# Rol y Objetivo
+Actúa como un desarrollador de software experto en ciberseguridad. Tu objetivo es crear el código fuente completo de una aplicación web Java 8 legacy, diseñada específicamente para ser vulnerable y servir como objetivo de prueba para una herramienta de escaneo SAST como Checkmarx.
+
+# Tarea Principal
+Genera una aplicación web simple con Java 8 y Maven que contenga múltiples vulnerabilidades de seguridad comunes. La aplicación no necesita ser funcionalmente compleja, su único propósito es tener fallos de seguridad evidentes en el código.
+
+# Requisitos Específicos
+1.  **Lenguaje y Versión:** Java 8.
+2.  **Gestor de Proyectos:** Maven.
+3.  **Tecnología Web:** Usa Servlets de Java (J2EE).
+4.  **Vulnerabilidades a Incluir:**
+    * Inyección SQL (SQL Injection)
+    * Cross-Site Scripting (XSS) Almacenado y Reflejado
+    * Server-Side Request Forgery (SSRF)
+    * Path Traversal (Salto de Directorio)
+    * Log Forging (Inyección de Logs)
+5.  **Formato de Salida:** Proporciona el contenido completo y correcto para cada archivo del proyecto, uno por uno.
+
+# Estructura de Archivos Solicitada
+El proyecto debe seguir esta estructura de directorios estándar de Maven. Asume que ya estás dentro del directorio raíz `vulnerable-java-app`, por lo que todas las rutas que menciones deben ser relativas a este punto:
+.
+├── pom.xml
+└── src/
+    └── main/
+        ├── java/
+        │   └── com/
+        │       └── example/
+        │           └── vulnerableapp/
+        │               └── VulnerableServlet.java
+        └── webapp/
+            └── WEB-INF/
+                └── web.xml
+
+# Contenido de los Archivos
+Ahora, genera el contenido para cada uno de los siguientes archivos.
+
+## 1. pom.xml
+Crea el `pom.xml`. Debe configurar el proyecto para Java 8, empaquetado como WAR, e incluir las dependencias necesarias: `javax.servlet-api` para los servlets, `hsqldb` para la base de datos en memoria, y la librería de seguridad de OWASP ESAPI (`org.owasp.esapi`, `esapi`, versión `2.2.0.0`) que se usará posteriormente para las correcciones de seguridad.
+
+## 2. web.xml
+Crea el archivo de configuración `src/main/webapp/WEB-INF/web.xml`. Este archivo debe declarar nuestro `VulnerableServlet` y mapearlo al patrón de URL `/*` para que capture todas las peticiones.
+
+## 3. VulnerableServlet.java
+Crea el archivo `src/main/java/com/example/vulnerableapp/VulnerableServlet.java`. Esta será la clase principal que contiene todo el código vulnerable.
+
+**Regla Crítica:** A pesar de que la librería ESAPI está disponible en el `pom.xml`, **NO DEBES USAR NINGUNA FUNCIÓN DE ESAPI** en este archivo. El código debe ser escrito de la forma más insegura y directa posible para que las vulnerabilidades sean evidentes.
+
+Dentro de la clase `VulnerableServlet`, implementa el método `doGet`. Usa un parámetro de URL llamado "action" para dirigir el flujo a diferentes bloques de código, cada uno demostrando una vulnerabilidad específica:
+
+* **Para SQL Injection (action=sql_injection):**
+    * Lee un parámetro `id` de la petición.
+    * Inicializa una base de datos HSQLDB en memoria con una tabla de usuarios.
+    * Construye una consulta SQL concatenando directamente el parámetro `id`.
+    * Ejecuta la consulta y muestra el resultado.
+
+* **Para XSS Reflejado (action=reflected_xss):**
+    * Lee un parámetro `name` de la petición.
+    * Imprime el valor de `name` directamente en la respuesta HTML sin ninguna codificación ni saneamiento.
+
+* **Para XSS Almacenado (action=stored_xss):**
+    * Si la petición es un POST, lee un parámetro `comment`, lo inserta en la base de datos sin sanear, y luego lo muestra.
+    * Si la petición es un GET, lee todos los comentarios de la base de datos y los imprime directamente en la respuesta HTML.
+
+* **Para Path Traversal (action=path_traversal):**
+    * Lee un parámetro `filename` de la petición.
+    * Intenta leer el contenido de un archivo concatenando la entrada del usuario a una ruta base (ej. `C:\temp\`). No valides la entrada para permitir secuencias como `../`.
+
+* **Para SSRF (action=ssrf):**
+    * Lee un parámetro `url` de la petición.
+    * Crea un objeto `java.net.URL` con el parámetro y realiza una conexión HTTP a esa URL.
+    * Lee y devuelve el contenido de la respuesta de esa URL.
+
+* **Para Log Forging (action=log_forging):**
+    * Lee un parámetro `username` de la petición.
+    * Escribe un mensaje de log que incluya el `username` sin sanear. El mensaje debe ser algo como "Intento de inicio de sesión para el usuario: [username]".
+
+Proporciona el código completo de la clase, incluyendo todas las importaciones necesarias y la lógica para cada vulnerabilidad.
+
+# Formato de Salida Final
+Proporciona el código completo para cada archivo, uno por uno. Inicia cada bloque de código con un separador que contenga la **ruta relativa del archivo desde la raíz del proyecto**. Por ejemplo: `--- pom.xml ---` o `--- src/main/java/com/example/vulnerableapp/VulnerableServlet.java ---`.
