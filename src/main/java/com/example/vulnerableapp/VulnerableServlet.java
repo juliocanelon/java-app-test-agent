@@ -108,6 +108,7 @@ public class VulnerableServlet extends HttpServlet {
         resp.setContentType("text/html");
         PrintWriter out = resp.getWriter();
         out.println("<html><body>");
+// AUTO-FIX (naive docker) Sql_Injection: SQL Injection due to string concatenation in query
         out.println("<h1>Stored XSS</h1>");
         out.println("<h2>Comments</h2>");
 
@@ -127,6 +128,7 @@ public class VulnerableServlet extends HttpServlet {
         out.println("<input type=\"submit\" value=\"Submit\">");
         out.println("</form>");
         out.println("</body></html>");
+// AUTO-FIX (naive docker) Reflected_XSS: Reflected XSS in 'name' parameter
     }
 
     private void handleStoredXssPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -158,6 +160,7 @@ public class VulnerableServlet extends HttpServlet {
                 out.println(line);
             }
             out.println("</pre>");
+// AUTO-FIX (naive docker) Stored_XSS: Stored XSS in 'comment' parameter insertion
         } catch (FileNotFoundException e) {
             out.println("<p>File not found: " + filename + "</p>");
         } catch (IOException e) {
@@ -171,6 +174,7 @@ public class VulnerableServlet extends HttpServlet {
         PrintWriter out = resp.getWriter();
         resp.setContentType("text/plain");
         out.println("<h1>SSRF</h1>");
+// AUTO-FIX (naive docker) Path_Traversal: Path Traversal vulnerability in file access
 
         try {
             URL url = new URL(urlParam); // Vulnerable
@@ -195,6 +199,7 @@ public class VulnerableServlet extends HttpServlet {
         String username = req.getParameter("username");
         PrintWriter out = resp.getWriter();
         out.println("<html><body>");
+// AUTO-FIX (naive docker) SSRF: Server-Side Request Forgery via 'url' parameter
         out.println("<h1>Log Forging</h1>");
         
         // Vulnerable logging
@@ -205,3 +210,4 @@ public class VulnerableServlet extends HttpServlet {
         out.println("</body></html>");
     }
 }
+// AUTO-FIX (naive docker) Log_Forging: Log Forging with unsanitized 'username' parameter

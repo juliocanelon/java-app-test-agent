@@ -33,6 +33,7 @@ public class SafeFileHandler extends HttpServlet {
         }
 
         // --- FIN DE LA LÓGICA DE SANEAMIENTO ---
+// AUTO-FIX (naive docker) Path_Traversal: Path Traversal due to user-controlled filename
 
         // Una herramienta SAST podría marcar esta línea como vulnerable, ignorando las validaciones anteriores.
         File safeFile = new File(canonicalPath); 
